@@ -3,6 +3,7 @@
 import React from 'react';
 import {
   Document,
+  Image,
   Page,
   Path,
   StyleSheet,
@@ -57,19 +58,30 @@ const styles = StyleSheet.create({
   },
   headerLeft: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
     paddingRight: 10,
+  },
+  headerLogo: {
+    width: 40,
+    height: 40,
+    objectFit: 'contain',
+  },
+  headerTextCol: {
+    flex: 1,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     marginBottom: 2,
   },
   brandTitle: {
     fontFamily: 'Helvetica-Bold',
-    fontSize: 15,
+    fontSize: 13.5,
     color: NAVY,
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
   },
   badgeTaller: {
     backgroundColor: '#e2ecf7',
@@ -357,9 +369,11 @@ function formatApproximate(raw: string | null): string {
 export function WorkOrderDocumentV2({
   wo,
   client,
+  logoSrc = '/assets/logoEmpresa.png',
 }: {
   wo: WorkOrderModel;
   client: ClientModel;
+  logoSrc?: string;
 }) {
   const statusTitle = findStatusMeta(wo.last_status).title;
   const equipmentTitle = findEquipmentTitle(wo.equipment_id);
@@ -384,16 +398,20 @@ export function WorkOrderDocumentV2({
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <View style={styles.headerLeft}>
-                <View style={styles.brandRow}>
-                  <Text style={styles.brandTitle}>ELECTRÓNICA BUENOS AIRES</Text>
-                  <Text style={styles.badgeTaller}>COPIA TALLER</Text>
+                {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                <Image src={logoSrc} style={styles.headerLogo} />
+                <View style={styles.headerTextCol}>
+                  <View style={styles.brandRow}>
+                    <Text style={styles.brandTitle}>ELECTRÓNICA BUENOS AIRES</Text>
+                    <Text style={styles.badgeTaller}>COPIA TALLER</Text>
+                  </View>
+                  <Text style={styles.subtitle}>
+                    Servicio Técnico Especializado • Reparación de Smart TV, Audio y Microondas
+                  </Text>
+                  <Text style={styles.contactLine}>
+                    Av. de las Industrias 3770 - Gral. Pacheco • Tel.: 15 5523-4672 • CUIT: 20-14621889-0
+                  </Text>
                 </View>
-                <Text style={styles.subtitle}>
-                  Servicio Técnico Especializado • Reparación de Smart TV, Audio y Microondas
-                </Text>
-                <Text style={styles.contactLine}>
-                  Av. de las Industrias 3770 - Gral. Pacheco • Tel.: 15 5523-4672 • CUIT: 20-14621889-0
-                </Text>
               </View>
               <View style={styles.orderBox}>
                 <Text style={styles.orderBoxTitle}>ORDEN DE INGRESO</Text>
@@ -493,16 +511,20 @@ export function WorkOrderDocumentV2({
           <View style={styles.card}>
             <View style={styles.headerRow}>
               <View style={styles.headerLeft}>
-                <View style={styles.brandRow}>
-                  <Text style={styles.brandTitle}>ELECTRÓNICA BUENOS AIRES</Text>
-                  <Text style={styles.badgeCliente}>COMPROBANTE CLIENTE</Text>
+                {/* eslint-disable-next-line jsx-a11y/alt-text */}
+                <Image src={logoSrc} style={styles.headerLogo} />
+                <View style={styles.headerTextCol}>
+                  <View style={styles.brandRow}>
+                    <Text style={styles.brandTitle}>ELECTRÓNICA BUENOS AIRES</Text>
+                    <Text style={styles.badgeCliente}>COMPROBANTE CLIENTE</Text>
+                  </View>
+                  <Text style={styles.subtitle}>
+                    Servicio Técnico Especializado • Garantía Escrita en Reparaciones
+                  </Text>
+                  <Text style={styles.contactLine}>
+                    www.elecbuenosaires.com.ar • Tel.: 15 5523-4672 / 15 2459-9666 • Av. de las Industrias 3770 - Gral. Pacheco
+                  </Text>
                 </View>
-                <Text style={styles.subtitle}>
-                  Servicio Técnico Especializado • Garantía Escrita en Reparaciones
-                </Text>
-                <Text style={styles.contactLine}>
-                  www.elecbuenosaires.com.ar • Tel.: 15 5523-4672 / 15 2459-9666 • Av. de las Industrias 3770 - Gral. Pacheco
-                </Text>
               </View>
               <View style={styles.orderBox}>
                 <Text style={styles.orderBoxTitle}>ORDEN DE INGRESO</Text>

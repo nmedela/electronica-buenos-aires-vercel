@@ -1,3 +1,4 @@
+import path from 'path';
 import React from 'react';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { describe, expect, it } from 'vitest';
@@ -43,7 +44,10 @@ describe('WorkOrderDocumentV2 PDF generation', () => {
       delivered: false,
     };
 
-    const buffer = await renderToBuffer(<WorkOrderDocumentV2 wo={wo} client={client} />);
+    const logoPath = path.resolve(process.cwd(), 'public/assets/logoEmpresa.png');
+    const buffer = await renderToBuffer(
+      <WorkOrderDocumentV2 wo={wo} client={client} logoSrc={logoPath} />,
+    );
     expect(buffer).toBeInstanceOf(Buffer);
     expect(buffer.length).toBeGreaterThan(2000);
 
