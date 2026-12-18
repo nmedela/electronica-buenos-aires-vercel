@@ -1,0 +1,86 @@
+name: Neon Daily Backup
+
+on:
+  schedule:
+    # Todos los días a las 06:00 UTC (03:00 AM hora Argentina)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neon-daily-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump and encrypt Neon database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Generate and encrypt pg_dump backup
+        shell: bash
+        env:
+          NEON_BACKUP_DATABASE_URL: ${{ secrets.NEON_BACKUP_DATABASE_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${NEON_BACKUP_DATABASE_URL}" ]; then
+            echo "::error::Falta el secret NEON_BACKUP_DATABASE_URL en Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          if [ -z "${BACKUP_ENCRYPTION_KEY}" ]; then
+            echo "::error::Falta el secret BACKUP_ENCRYPTION_KEY en Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          TIMESTAMP="$(date -u +%Y%m%d-%H%M%SZ)"
+          WORK_DIR="$(mktemp -d)"
+          DUMP_FILE="${WORK_DIR}/neon-backup-${TIMESTAMP}.dump"
+          ENC_FILE="${RUNNER_TEMP}/neon-backup-${TIMESTAMP}.dump.gpg"
+
+          cleanup() {
+            rm -rf "${WORK_DIR}"
+          }
+          trap cleanup EXIT
+
+          echo "Ejecutando pg_dump contra Neon (postgres:17-alpine)..."
+          docker run --rm \
+            -e NEON_BACKUP_DATABASE_URL \
+            postgres:17-alpine \
+            sh -c 'pg_dump --format=custom --no-owner --no-acl "$NEON_BACKUP_DATABASE_URL"' \
+            > "${DUMP_FILE}"
+
+          if [ ! -s "${DUMP_FILE}" ]; then
+            echo "::error::El archivo de backup salió vacío."
+            exit 1
+          fi
+
+          echo "Verificando integridad del archivo .dump..."
+          docker run --rm -i postgres:17-alpine pg_restore --list < "${DUMP_FILE}" > /dev/null
+
+          echo "Cifrando backup con AES-256 (gpg)..."
+          gpg --batch --yes --pinentry-mode loopback \
+            --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 \
+            --output "${ENC_FILE}" \
+            "${DUMP_FILE}" 3<<< "${BACKUP_ENCRYPTION_KEY}"
+
+          rm -f "${DUMP_FILE}"
+
+          SIZE_BYTES="$(wc -c < "${ENC_FILE}")"
+          echo "Backup cifrado listo (${SIZE_BYTES} bytes)."
+          echo "ARTIFACT_NAME=neon-backup-${TIMESTAMP}" >> "${GITHUB_ENV}"
+          echo "ARTIFACT_PATH=${ENC_FILE}" >> "${GITHUB_ENV}"
+
+      - name: Upload encrypted backup artifact (90 days retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.ARTIFACT_PATH }}
+          retention-days: 90
+          if-no-files-found: error
