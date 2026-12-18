@@ -15,7 +15,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/server/db/seed.ts",
     "db:create-user": "tsx src/server/db/create-user.ts",
-    "db:migrate-mysql": "tsx src/server/db/migrate-from-mysql.ts"
+    "db:migrate-mysql": "tsx src/server/db/migrate-from-mysql.ts",
+    "db:diff-mysql": "tsx src/server/db/diff-mysql-vs-neon.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
