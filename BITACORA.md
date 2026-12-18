@@ -28,3 +28,8 @@
 ## 2026-12-17 — Fix duplicación de clientes en reintentos de Nueva OT
 - **Qué se hizo**:
   - Se corrigió `src/components/workorders/FormWorkOrder.tsx` para persistir inmediatamente el `client.id` recién creado en el estado React (`setClient`), agregar guardia síncrona contra doble envío (`submittingRef`) y evitar duplicar la OT si ya fue creada.
+
+## 2026-12-17 — CORS fail-closed para consumir la API desde OT_Electronica externo
+- **Qué se hizo**:
+  - Se implementó `src/server/security/cors.ts` y `src/proxy.ts` (matcher `/api/:path*`) con allowlist estricta vía `CORS_ALLOWED_ORIGINS` (fail-closed, rechaza `*`, responde `OPTIONS` con `204`/`403` y habilita `access-token`, `Authorization`, `Content-Type`).
+  - Se agregaron tests unitarios en `src/server/__tests__/cors.test.ts`.
