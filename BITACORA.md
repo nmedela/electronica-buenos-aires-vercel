@@ -24,3 +24,7 @@
   - Se implementó `src/components/pdf/WorkOrderPdfV2Document.tsx` en una sola hoja A4 con diseño de talonario (Copia Taller + línea de corte + Comprobante Cliente con condiciones de servicio y garantía) utilizando todos los campos disponibles del dominio.
   - Se incorporó un selector en `src/components/pdf/WorkOrderPdfDocument.tsx` para alternar entre **Versión 2 (Talonario, por defecto)** y **Versión 1 (Clásica)**.
   - Se agregó test real de generación de PDF (`renderToBuffer`) verificando salida válida de 1 página A4.
+
+## 2026-12-17 — Fix duplicación de clientes en reintentos de Nueva OT
+- **Qué se hizo**:
+  - Se corrigió `src/components/workorders/FormWorkOrder.tsx` para persistir inmediatamente el `client.id` recién creado en el estado React (`setClient`), agregar guardia síncrona contra doble envío (`submittingRef`) y evitar duplicar la OT si ya fue creada.

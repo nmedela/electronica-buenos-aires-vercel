@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FormClient, { EMPTY_CLIENT_FORM } from '@/components/clients/FormClient';
 import {
   MuiBackdrop,
@@ -42,6 +42,7 @@ export default function FormWorkOrder({
 }: FormWorkOrderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
 
   // Client state
   const [client, setClient] = useState<ClientFormPayload>(EMPTY_CLIENT_FORM);
@@ -164,6 +165,9 @@ export default function FormWorkOrder({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) {
+      return;
+    }
     if (!client.name.trim()) {
       setSnackbar({
         open: true,
@@ -173,6 +177,7 @@ export default function FormWorkOrder({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       let resolvedClientId = client.id;
@@ -180,6 +185,9 @@ export default function FormWorkOrder({
       if (!resolvedClientId) {
         const createdClient = await apiClient.clients.create(client);
         resolvedClientId = createdClient.insertId ?? null;
+        if (resolvedClientId) {
+          setClient((prev) => ({ ...prev, id: resolvedClientId }));
+        }
       } else if (clientEditable) {
         await apiClient.clients.update(client);
       }
@@ -214,7 +222,7 @@ export default function FormWorkOrder({
         delivered,
       };
 
-      if (isNew) {
+      if (isNew && !woId) {
         const res = await apiClient.workOrders.create(payload, statusDate);
         const createdId = res.insertId ?? null;
         setWoId(createdId);
@@ -232,6 +240,7 @@ export default function FormWorkOrder({
         err instanceof ApiClientError ? err.message : 'Hubo un problema al guardar la orden';
       setSnackbar({ open: true, message, severity: 'error' });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
