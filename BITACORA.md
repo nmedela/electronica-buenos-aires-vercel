@@ -17,4 +17,10 @@
 ## 2026-12-17 — Fix validación Zod v4 para campos opcionales omitidos
 - **Qué se hizo**:
   - Se reemplazó `z.union([..., z.null(), z.undefined()])` por `.nullish()` en `src/server/contracts/schemas.ts` para que Zod v4 acepte propiedades opcionales omitidas en el JSON (como `wo.serial_number`, `date_change`, `tel2`, `order`, etc.).
-  - Se agregaron 3 tests unitarios específicos en `src/server/__tests__/schemas.test.ts` cubriendo payloads con campos opcionales omitidos en clientes, órdenes de trabajo y gastos (total 17/17 tests pasando).
+  - Se agregaron 3 tests unitarios específicos en `src/server/__tests__/schemas.test.ts` cubriendo payloads con campos opcionales omitidos en clientes, órdenes de trabajo y gastos.
+
+## 2026-12-17 — PDF Versión 2 (Talonario Copia Taller + Comprobante Cliente)
+- **Qué se hizo**:
+  - Se implementó `src/components/pdf/WorkOrderPdfV2Document.tsx` en una sola hoja A4 con diseño de talonario (Copia Taller + línea de corte + Comprobante Cliente con condiciones de servicio y garantía) utilizando todos los campos disponibles del dominio.
+  - Se incorporó un selector en `src/components/pdf/WorkOrderPdfDocument.tsx` para alternar entre **Versión 2 (Talonario, por defecto)** y **Versión 1 (Clásica)**.
+  - Se agregó test real de generación de PDF (`renderToBuffer`) verificando salida válida de 1 página A4.

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Document,
   Font,
@@ -14,6 +14,7 @@ import {
 } from '@react-pdf/renderer';
 import { findEquipmentTitle, findStatusMeta, todayDDMMYYYY } from '@/lib/catalogs';
 import type { ClientModel, WorkOrderModel } from '@/server/domain/models';
+import { WorkOrderDocumentV2 } from './WorkOrderPdfV2Document';
 
 Font.register({
   family: 'Roboto',
@@ -281,12 +282,49 @@ export default function WorkOrderPdfViewer({
   wo: WorkOrderModel;
   client: ClientModel;
 }) {
+  const [version, setVersion] = useState<'v2' | 'v1'>('v2');
+
+  const activeDocument =
+    version === 'v2' ? (
+      <WorkOrderDocumentV2 wo={wo} client={client} />
+    ) : (
+      <WorkOrderDocument wo={wo} client={client} />
+    );
+
+  const fileSuffix = version === 'v2' ? '-talonario' : '';
+
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex overflow-hidden rounded border border-[#3f51b5] bg-white shadow-xs">
+          <button
+            type="button"
+            onClick={() => setVersion('v2')}
+            className={`cursor-pointer px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${
+              version === 'v2'
+                ? 'bg-[#0f2174] text-white'
+                : 'text-[#0f2174] hover:bg-black/[0.04]'
+            }`}
+          >
+            Versión 2 (Talonario)
+          </button>
+          <button
+            type="button"
+            onClick={() => setVersion('v1')}
+            className={`cursor-pointer border-l border-[#3f51b5] px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${
+              version === 'v1'
+                ? 'bg-[#0f2174] text-white'
+                : 'text-[#0f2174] hover:bg-black/[0.04]'
+            }`}
+          >
+            Versión 1 (Clásica)
+          </button>
+        </div>
+
         <PDFDownloadLink
-          document={<WorkOrderDocument wo={wo} client={client} />}
-          fileName={`${wo.code || `OT-${wo.id}`}.pdf`}
+          key={version}
+          document={activeDocument}
+          fileName={`${wo.code || `OT-${wo.id}`}${fileSuffix}.pdf`}
           className="inline-flex items-center gap-2 rounded bg-[#3f51b5] px-4 py-2 text-sm font-medium uppercase tracking-wider text-white shadow hover:bg-[#303f9f]"
         >
           {({ loading }) => (
@@ -297,9 +335,10 @@ export default function WorkOrderPdfViewer({
           )}
         </PDFDownloadLink>
       </div>
+
       <div className="mui-paper overflow-hidden">
-        <PDFViewer style={{ width: '100%', height: '740px', border: 'none' }}>
-          <WorkOrderDocument wo={wo} client={client} />
+        <PDFViewer key={version} style={{ width: '100%', height: '780px', border: 'none' }}>
+          {activeDocument}
         </PDFViewer>
       </div>
     </div>
