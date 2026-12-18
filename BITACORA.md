@@ -12,5 +12,9 @@
   - Autenticación mediante cookie `HttpOnly; SameSite=Lax; Secure` (JWT `HS256` con `jose`) manteniendo compatibilidad con headers `Authorization: Bearer` y `access-token`.
   - Generación atómica de códigos `EBSAS{301 + lastID}` en PostgreSQL mediante `pg_advisory_xact_lock` dentro de transacción para evitar el límite de `FOR UPDATE` sobre agregados en Postgres.
 - **Próximos pasos**:
-  - Inicializar repositorio Git (si corresponde) y vincular el proyecto en Vercel con una instancia Neon desde Vercel Marketplace.
-  - Configurar `DATABASE_URL`, `JWT_SECRET` y `JWT_TTL`, correr `migrations/001_initial_schema.sql` + `migrations/002_seed_catalogs.sql` (o `db:push` + `db:seed`) y crear/migrar usuarios con `db:create-user`.
+  - Subir este fix a Git para que Vercel redespliegue automáticamente y probar el alta/edición completa de OTs y generación de PDF.
+
+## 2026-12-17 — Fix validación Zod v4 para campos opcionales omitidos
+- **Qué se hizo**:
+  - Se reemplazó `z.union([..., z.null(), z.undefined()])` por `.nullish()` en `src/server/contracts/schemas.ts` para que Zod v4 acepte propiedades opcionales omitidas en el JSON (como `wo.serial_number`, `date_change`, `tel2`, `order`, etc.).
+  - Se agregaron 3 tests unitarios específicos en `src/server/__tests__/schemas.test.ts` cubriendo payloads con campos opcionales omitidos en clientes, órdenes de trabajo y gastos (total 17/17 tests pasando).

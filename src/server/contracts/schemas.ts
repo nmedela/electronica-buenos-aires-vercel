@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 function optionalTrimmedString(maxLen: number) {
   return z
-    .union([z.string(), z.number(), z.null(), z.undefined()])
+    .union([z.string(), z.number()])
+    .nullish()
     .transform((val) => {
       if (val === null || val === undefined) {
         return null;
@@ -24,7 +25,8 @@ function optionalEmailString(maxLen: number) {
 
 function optionalNonNegativeNumber() {
   return z
-    .union([z.number(), z.string(), z.null(), z.undefined()])
+    .union([z.number(), z.string()])
+    .nullish()
     .transform((val) => {
       if (val === null || val === undefined) {
         return null;
@@ -42,7 +44,8 @@ function optionalNonNegativeNumber() {
 
 function coerceBoolean(defaultValue = false) {
   return z
-    .union([z.boolean(), z.number(), z.string(), z.null(), z.undefined()])
+    .union([z.boolean(), z.number(), z.string()])
+    .nullish()
     .transform((val) => {
       if (val === null || val === undefined) {
         return defaultValue;
