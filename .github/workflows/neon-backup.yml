@@ -48,10 +48,10 @@ jobs:
           }
           trap cleanup EXIT
 
-          echo "Ejecutando pg_dump contra Neon (postgres:17-alpine)..."
+          echo "Ejecutando pg_dump contra Neon (postgres:18-alpine)..."
           docker run --rm \
             -e NEON_BACKUP_DATABASE_URL \
-            postgres:17-alpine \
+            postgres:18-alpine \
             sh -c 'pg_dump --format=custom --no-owner --no-acl "$NEON_BACKUP_DATABASE_URL"' \
             > "${DUMP_FILE}"
 
@@ -61,7 +61,7 @@ jobs:
           fi
 
           echo "Verificando integridad del archivo .dump..."
-          docker run --rm -i postgres:17-alpine pg_restore --list < "${DUMP_FILE}" > /dev/null
+          docker run --rm -i postgres:18-alpine pg_restore --list < "${DUMP_FILE}" > /dev/null
 
           echo "Cifrando backup con AES-256 (gpg)..."
           gpg --batch --yes --pinentry-mode loopback \
